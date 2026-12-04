@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Bey Arena - online top battles</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="app">
+  <header><h1>BEY ARENA</h1><nav>
+    <button data-tab="play" class="on">Battle</button><button data-tab="build">Build</button><button data-tab="parts">Parts</button><button data-tab="how">How to play</button>
+  </nav></header>
+
+  <section id="tab-build" class="tab">
+    <h2>Your blade</h2>
+    <div id="builder"></div>
+    <div id="stats"></div>
+    <div class="row"><button id="randomize">Randomize</button><button id="goPlay" class="primary">Done, go battle</button></div>
+  </section>
+
+  <section id="tab-parts" class="tab"><h2>Parts list</h2><p class="muted">Every part adds to Attack, Defense and Stamina. Spin Gears also set how big your Engine Gear boost is.</p><div id="partsList"></div></section>
+
+  <section id="tab-how" class="tab">
+    <h2>How to play</h2>
+    <ul>
+      <li><b>Let it rip:</b> tap when the bar is near the right end. Near full power gives a stronger start and a third of the Bit-Beast gauge.</li>
+      <li><b>Attack:</b> hold, then release. Blue is a quick straight hit, green zig-zags for medium damage, red bounces off the wall for max damage. Bigger attacks cost more RPM.</li>
+      <li><b>Defend:</b> hold to raise a wall. A wall at the same level or higher blocks the hit and hurts the attacker. It fades after a few seconds. Getting hit while charging cancels your charge.</li>
+      <li><b>Jump</b> avoids attacks while airborne. <b>Dodge</b> only works if you time it right as the hit lands.</li>
+      <li><b>Engine Gear</b> (Attack+Defend together): one RPM boost per match.</li>
+      <li><b>Bit-Beast:</b> the gauge fills as you fight. Release with 1, 2 or 3 thirds for a 360 degree barrage.</li>
+      <li>Win by taking the other blade's RPM to zero. After 90 seconds, higher RPM wins.</li>
+      <li><b>Keys:</b> J attack (hold), K defend (hold), Space jump, C dodge, E engine gear, Q Bit-Beast. Rip: Space or J.</li>
+    </ul>
+    <p class="muted">Unofficial fan project. Not affiliated with Hasbro, Takara Tomy or the game's publishers. All art is drawn in code; no game assets are used.</p>
+  </section>
+
+  <section id="tab-play" class="tab show">
+    <div id="menu">
+      <div class="card"><h3>Practice</h3><p class="muted">Play the CPU.</p>
+        <div class="row"><button id="vsEasy">Easy CPU</button><button id="vsHard">Hard CPU</button></div></div>
+      <div class="card"><h3>Online</h3><p class="muted">Make a room and send the code to a friend, or enter theirs.</p>
+        <div class="row"><button id="hostBtn" class="primary">Create room</button></div>
+        <div class="row"><input id="joinCode" maxlength="5" placeholder="CODE" autocapitalize="characters" autocomplete="off"><button id="joinBtn">Join</button></div>
+        <p id="netMsg" class="muted"></p></div>
+    </div>
+    <div id="game" hidden>
+      <div id="hud">
+        <div class="hp" id="hp0"><span class="nm"></span><div class="bar"><i></i></div><span class="num"></span><div class="pips"><u></u><u></u><u></u></div></div>
+        <div id="timer">90</div>
+        <div class="hp right" id="hp1"><span class="nm"></span><div class="bar"><i></i></div><span class="num"></span><div class="pips"><u></u><u></u><u></u></div></div>
+      </div>
+      <div id="stage"><canvas id="cv" width="640" height="640"></canvas><div id="banner"></div></div>
+      <div id="pad">
+        <button id="bAtk" class="atk">ATTACK<small>hold</small></button>
+        <button id="bDef" class="def">DEFEND<small>hold</small></button>
+        <button id="bJump">JUMP</button><button id="bDodge">DODGE</button>
+        <button id="bEng">ENGINE</button><button id="bBeast">BEAST</button>
+      </div>
+      <div class="row center"><button id="leave">Leave match</button><button id="again" hidden class="primary">Rematch</button></div>
+    </div>
+  </section>
+</div>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="parts.js"></script><script src="sim.js"></script><script src="cpu.js"></script><script src="app.js"></script>
+</body></html>
