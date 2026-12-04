@@ -22,14 +22,18 @@
   <section id="tab-how" class="tab">
     <h2>How to play</h2>
     <ul>
-      <li><b>Let it rip:</b> tap when the bar is near the right end. Near full power gives a stronger start and a third of the Bit-Beast gauge.</li>
+      <li><b>Let it rip:</b> two steps. First mash ATTACK to fill the cord. Then hold ATTACK and let go in the green zone at the right end. A perfect rip (full cord, green zone) gives a stronger start and a third of the Bit-Beast gauge.</li>
+      <li><b>Match:</b> best of 3 rounds. A round ends on spin out, ring out or time up. Each blade also has a life bar under its RPM that carries over between rounds. If it runs out, the blade breaks and you lose the whole match. The Bit-Beast gauge carries over too.</li>
+      <li><b>Action timer:</b> after an attack, defend or jump you must wait for the ring around your blade to run out before you can act again. A missed or blocked attack has a short wait, Dodge a shorter one than Jump.</li>
+      <li><b>Combos:</b> right after a hit, a combo window opens. Tap HIGH, MEDIUM or LOW, or on keyboard press up,down,J / left,right,J / right,left,J (or 1, 2, 3).</li>
+      <li><b>Ring out:</b> jump too late near the edge and you can be knocked out of the dish. Jumping at the very edge knocks you out yourself.</li>
       <li><b>Attack:</b> hold, then release. Blue is a quick straight hit, green zig-zags for medium damage, red bounces off the wall for max damage. Bigger attacks cost more RPM.</li>
       <li><b>Defend:</b> hold to raise a wall. A wall at the same level or higher blocks the hit and hurts the attacker. It fades after a few seconds. Getting hit while charging cancels your charge.</li>
       <li><b>Jump</b> avoids attacks while airborne. <b>Dodge</b> only works if you time it right as the hit lands.</li>
-      <li><b>Engine Gear</b> (Attack+Defend together): one RPM boost per match.</li>
+      <li><b>Engine Gear</b> is optional. Pick an Engine Gear as your spin gear to get one RPM boost per match (Engine button, or E). Other spin gears have no boost.</li>
       <li><b>Bit-Beast:</b> the gauge fills as you fight. Release with 1, 2 or 3 thirds for a 360 degree barrage.</li>
-      <li>Win by taking the other blade's RPM to zero. After 90 seconds, higher RPM wins.</li>
-      <li><b>Keys:</b> J attack (hold), K defend (hold), Space jump, C dodge, E engine gear, Q Bit-Beast. Rip: Space or J.</li>
+      <li>A low-RPM blade loses speed much faster. At round time up, higher RPM wins.</li>
+      <li><b>Keys:</b> J attack (hold), K defend (hold), Space jump, C dodge, E engine gear, Q Bit-Beast. Rip: mash J, then hold J.</li>
     </ul>
     <p class="muted">Unofficial fan project. Not affiliated with Hasbro, Takara Tomy or the game's publishers. All art is drawn in code; no game assets are used.</p>
   </section>
@@ -45,11 +49,12 @@
     </div>
     <div id="game" hidden>
       <div id="hud">
-        <div class="hp" id="hp0"><span class="nm"></span><div class="bar"><i></i></div><span class="num"></span><div class="pips"><u></u><u></u><u></u></div></div>
+        <div class="hp" id="hp0"><span class="nm"></span><div class="bar"><i></i></div><span class="num"></span><div class="life"><i></i></div><div class="pips"><u></u><u></u><u></u></div></div>
         <div id="timer">90</div>
-        <div class="hp right" id="hp1"><span class="nm"></span><div class="bar"><i></i></div><span class="num"></span><div class="pips"><u></u><u></u><u></u></div></div>
+        <div class="hp right" id="hp1"><span class="nm"></span><div class="bar"><i></i></div><span class="num"></span><div class="life"><i></i></div><div class="pips"><u></u><u></u><u></u></div></div>
       </div>
       <div id="stage"><canvas id="cv" width="640" height="640"></canvas><div id="banner"></div></div>
+      <div id="combo" hidden><button id="cHi">HIGH<small>up, down, A</small></button><button id="cMid">MEDIUM<small>left, right, A</small></button><button id="cLo">LOW<small>right, left, A</small></button></div>
       <div id="pad">
         <button id="bAtk" class="atk">ATTACK<small>hold</small></button>
         <button id="bDef" class="def">DEFEND<small>hold</small></button>
