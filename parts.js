@@ -21,12 +21,13 @@
       { id: 'w10wide', name: '10 Wide',    a: 0.1, d: 0.3, s: 0.7 }
     ],
     gears: [
-      // engine = RPM burst when you use Engine Gear (A+B)
+      // engine = RPM burst when you use Engine Gear (A+B). Only Engine Gears have one; other spin gears give no boost (Engine Gear is optional).
       { id: 'normal',  name: 'Normal Engine Gear',      a: 0.2, d: 0.2, s: 0.3, engine: 300 },
       { id: 'left',    name: 'Left Engine Gear',        a: 0.4, d: 0.1, s: 0.3, engine: 380 },
       { id: 'neo',     name: 'Neo Engine Gear',         a: 0.3, d: 0.3, s: 0.2, engine: 450 },
-      { id: 'semi',    name: 'Semi-Flat Gear',          a: 0.1, d: 0.2, s: 0.5, engine: 250 },
-      { id: 'bear',    name: 'Bearing Gear',            a: 0.0, d: 0.2, s: 0.7, engine: 220 }
+      { id: 'semi',    name: 'Semi-Flat Gear',          a: 0.1, d: 0.2, s: 0.6, engine: 0 },
+      { id: 'bear',    name: 'Bearing Gear',            a: 0.0, d: 0.2, s: 0.8, engine: 0 },
+      { id: 'plain',   name: 'Plain Spin Gear',         a: 0.3, d: 0.3, s: 0.4, engine: 0 }
     ],
     bases: [
       { id: 'flat',    name: 'Flat Base',        a: 0.4, d: 0.1, s: 0.3 },
