@@ -28,22 +28,22 @@
     const b = BP.build(sel);
     $('#stats').innerHTML = [['Attack', b.atk, '#ff6a4d'], ['Defense', b.def, '#3d8bff'], ['Stamina', b.sta, '#34c46a']].map(([n, v, c]) =>
       `<div class="st"><span>${n}</span><div class="b"><i style="width:${v / 4 * 100}%;background:${c}"></i></div><span>${star(v).toFixed(1)}/4</span></div>`).join('') +
-      `<div class="st"><span>Engine</span><div class="b"><i style="width:${b.engine / 450 * 100}%;background:#ffb020"></i></div><span>+${b.engine}</span></div>`;
+      `<div class="st"><span>Engine Gear</span><div class="b"><i style="width:${b.engine / 450 * 100}%;background:#ffb020"></i></div><span>${b.engine ? '+' + b.engine : 'none'}</span></div>`;
   }
   $('#randomize').onclick = () => { sel = BP.randomSel(); localStorage.setItem(KEY, JSON.stringify(sel)); drawBuilder(); };
   $('#goPlay').onclick = () => showTab('play');
   drawBuilder();
   // parts list
   $('#partsList').innerHTML = BP.cats.map(c => `<h3>${BP.catLabel[c]}s</h3><table><tr><th>Name</th><th>ATK</th><th>DEF</th><th>STA</th>${c === 'gears' ? '<th>Engine</th>' : ''}</tr>` +
-    BP.P[c].map(p => `<tr><td>${p.name}</td><td>${p.a}</td><td>${p.d}</td><td>${p.s}</td>${c === 'gears' ? `<td>+${p.engine}</td>` : ''}</tr>`).join('') + '</table>').join('');
+    BP.P[c].map(p => `<tr><td>${p.name}</td><td>${p.a}</td><td>${p.d}</td><td>${p.s}</td>${c === 'gears' ? `<td>${p.engine ? '+' + p.engine : '-'}</td>` : ''}</tr>`).join('') + '</table>').join('');
 
   // ---------- match state ----------
   let mode = 'idle'; // cpu | host | guest
   let m = null, builds = [null, null], me = 0, cpu = null, conn = null, peer = null, raf = 0, last = 0, acc = 0;
   let evAcc = [], sendT = 0, fx = [], spin = [0, 0], shake = 0;
-  const myIn = { a: 0, b: 0, jump: 0, dodge: 0, engine: 0, beast: 0, rip: 0 };
+  const myIn = { a: 0, b: 0, jump: 0, dodge: 0, engine: 0, beast: 0, rip: 0, combo: 0, ck: 0 };
   let lastSent = '';
-  const blankIn = () => ({ a: 0, b: 0, jump: 0, dodge: 0, engine: 0, beast: 0, rip: 0 });
+  const blankIn = () => ({ a: 0, b: 0, jump: 0, dodge: 0, engine: 0, beast: 0, rip: 0, combo: 0, ck: 0 });
   let remoteIn = blankIn();
 
   const cv = $('#cv'), ctx = cv.getContext('2d');
@@ -140,19 +140,24 @@
     el.addEventListener('pointerup', u); el.addEventListener('pointercancel', u); el.addEventListener('lostpointercapture', u);
     el.addEventListener('contextmenu', e => e.preventDefault());
   }
-  const ripOrAtk = () => { if (m && m.phase === 'rip') press('rip'); else hold('a', 1); };
+  const ripOrAtk = () => { if (m && m.phase === 'rip') { myIn.a = 1; press('rip'); } else hold('a', 1); };
   bindBtn('#bAtk', ripOrAtk, () => hold('a', 0));
   bindBtn('#bDef', () => { if (m && m.phase === 'rip') press('rip'); else hold('b', 1); }, () => hold('b', 0));
   bindBtn('#bJump', () => { if (m && m.phase === 'rip') press('rip'); else press('jump'); });
-  bindBtn('#bDodge', () => press('dodge')); bindBtn('#bEng', () => press('engine')); bindBtn('#bBeast', () => press('beast'));
+  bindBtn('#bDodge', () => press('dodge')); bindBtn('#bEng', () => { if (builds[me] && builds[me].engine > 0) press('engine'); }); bindBtn('#bBeast', () => press('beast'));
+  const combo = k => { myIn.ck = k; press('combo'); };
+  bindBtn('#cHi', () => combo(1)); bindBtn('#cMid', () => combo(2)); bindBtn('#cLo', () => combo(3));
   cv.addEventListener('pointerdown', () => { if (m && m.phase === 'rip') press('rip'); });
-  const keys = { j: ['a'], k: ['b'] };
+  let seq = [];
   addEventListener('keydown', e => {
     if (e.repeat || $('#game').hidden || /INPUT|SELECT/.test(document.activeElement.tagName)) return;
     const k = e.key.toLowerCase();
     if (k === ' ') { e.preventDefault(); if (m && m.phase === 'rip') press('rip'); else press('jump'); }
-    else if (k === 'j') ripOrAtk(); else if (k === 'k') { if (m && m.phase === 'rip') press('rip'); else hold('b', 1); }
-    else if (k === 'c' || k === 'shift') press('dodge'); else if (k === 'e') press('engine'); else if (k === 'q') press('beast');
+    else if (k.startsWith('arrow')) { const d = k.slice(5); const now = performance.now(); seq = seq.filter(x => now - x.t < 900).concat({ d, t: now }).slice(-2); e.preventDefault(); }
+    else if (k === '1') combo(1); else if (k === '2') combo(2); else if (k === '3') combo(3);
+    else if (k === 'j') { const s = seq.map(x => x.d).join(','); const ck = s === 'up,down' ? 1 : s === 'left,right' ? 2 : s === 'right,left' ? 3 : 0; if (ck && m && m.bl[me].combo > 0) { seq = []; combo(ck); } else ripOrAtk(); }
+    else if (k === 'k') { if (m && m.phase === 'rip') press('rip'); else hold('b', 1); }
+    else if (k === 'c' || k === 'shift') press('dodge'); else if (k === 'e') { if (builds[me] && builds[me].engine > 0) press('engine'); } else if (k === 'q') press('beast');
   });
   addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (k === 'j') hold('a', 0); else if (k === 'k') hold('b', 0); });
 
@@ -179,7 +184,10 @@
     if (e.k === 'hit') { fx.push({ x: e.x, y: e.y, t: 0, lv: e.lv, kind: 'hit', txt: e.dmg }); shake = 0.15 * e.lv; beep(180 + e.lv * 90, 0.08); }
     else if (e.k === 'bump') { fx.push({ x: e.x, y: e.y, t: 0, lv: 0, kind: 'spark' }); beep(140, 0.04); }
     else if (e.k === 'beast') { fx.push({ i: e.i, t: 0, th: e.th, kind: 'beast' }); beep(400, 0.3); }
-    else if (e.k === 'engine') beep(300, 0.2); else if (e.k === 'letrip') beep(520, 0.25);
+    else if (e.k === 'engine') beep(300, 0.2);
+    else if (e.k === 'combo') { fx.push({ x: m.bl[e.i].x, y: m.bl[e.i].y - 40, t: 0, kind: 'txt', txt: 'COMBO!' }); beep(500, 0.1); }
+    else if (e.k === 'ringout') { fx.push({ x: m.bl[e.i].x, y: m.bl[e.i].y - 40, t: 0, kind: 'txt', txt: 'KNOCKED OUT!' }); beep(120, 0.4); }
+    else if (e.k === 'roundend') beep(260, 0.4); else if (e.k === 'letrip') beep(520, 0.25);
     else if (e.k === 'reflect') beep(90, 0.1);
     else if (e.k === 'end') { setTimeout(showEnd, 50); }
   }
@@ -198,12 +206,16 @@
       el.querySelector('i').style.width = Math.max(0, b.rpm / (b.maxRpm + 600) * 100) + '%';
       el.querySelector('.num').textContent = Math.max(0, Math.round(b.rpm)) + ' RPM';
       el.querySelectorAll('u').forEach((u, k) => u.classList.toggle('on', b.gauge >= k + 1));
+      const lf = el.querySelector('.life i'); if (lf) { lf.style.width = Math.max(0, b.life) + '%'; lf.style.background = b.life > 66 ? '#ffd23a' : b.life > 33 ? '#4aa3ff' : '#ff4d4d'; }
     }
-    $('#timer').textContent = Math.max(0, Math.ceil(m.timeLeft));
+    $('#timer').innerHTML = Math.max(0, Math.ceil(m.timeLeft)) + '<small>R' + m.round + ' ' + m.score[0] + '-' + m.score[1] + '</small>';
+    const cb = m.bl[me].combo > 0 && m.phase === 'fight'; $('#combo').hidden = !cb;
+    $('#bEng').hidden = !(builds[me].engine > 0);
     $('#bEng').classList.toggle('off', m.bl[me].engineUsed);
     $('#bBeast').classList.toggle('off', m.bl[me].gauge < 1);
     if (!m.over) {
-      if (m.phase === 'rip') setBanner(m.bl[me].ripped ? 'Waiting...' : '3 ... 2 ... 1\nTAP to RIP!');
+      if (m.phase === 'rip') { const b = m.bl[me]; setBanner(b.ripped ? 'Waiting...' : b.ripStage === 1 ? 'LET IT RIP!\nMash ATTACK to pull the cord' : 'Now HOLD ATTACK,\nlet go in the green'); }
+      else if (m.phase === 'roundend') setBanner((m.roundWinner === me ? 'ROUND WON' : 'ROUND LOST') + '\n' + m.roundMsg);
       else if (m.phase === 'go') setBanner('LET IT RIP!', '#ffd23a');
       else setBanner('');
     }
@@ -224,9 +236,10 @@
     for (let r = 60; r < R; r += 60) { c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke(); }
     // rip meter
     if (m.phase === 'rip' && !m.bl[me].ripped) {
+      const b = m.bl[me], v = m.ripMeter[me];
       c.fillStyle = '#222a3b'; c.fillRect(-120, 150, 240, 16);
-      c.fillStyle = 'rgba(52,196,106,.5)'; c.fillRect(120 * (0.86 * 2 - 1), 150, 120 * (1 - 0.86) * 2 + 0, 16);
-      c.fillStyle = '#ffd23a'; c.fillRect(-120 + 240 * m.ripMeter[me] - 4, 146, 8, 24);
+      if (b.ripStage === 1) { c.fillStyle = '#ff8a3a'; c.fillRect(-120, 150, 240 * v, 16); }
+      else { c.fillStyle = 'rgba(52,196,106,.55)'; c.fillRect(-120 + 240 * 0.86, 150, 240 * 0.14, 16); c.fillStyle = '#ffd23a'; c.fillRect(-120, 150, 240 * v, 16); }
     }
     // blades
     for (let i = 0; i < 2; i++) {
@@ -234,9 +247,9 @@
       drawBlade(c, b, builds[i], spin[i], i === me);
     }
     // fx
-    fx = fx.filter(f => (f.t += dt) < (f.kind === 'beast' ? 1.5 : 0.5));
+    fx = fx.filter(f => (f.t += dt) < (f.kind === 'beast' ? 1.5 : f.kind === 'txt' ? 1 : 0.5));
     fx.forEach(f => {
-      if (f.kind === 'hit' || f.kind === 'spark') {
+      if (f.kind === 'txt') { c.fillStyle = '#ffd23a'; c.font = 'bold 26px system-ui'; c.textAlign = 'center'; c.fillText(f.txt, f.x, f.y - f.t * 50); } else if (f.kind === 'hit' || f.kind === 'spark') {
         c.strokeStyle = f.lv === 3 ? '#ff4d4d' : f.lv === 2 ? '#3dff7a' : '#6ab8ff'; c.lineWidth = 3;
         for (let k = 0; k < 8; k++) { const a = k * .785 + 0.3, r1 = 12 + f.t * 120, r2 = r1 + 14; c.beginPath(); c.moveTo(f.x + Math.cos(a) * r1, f.y + Math.sin(a) * r1); c.lineTo(f.x + Math.cos(a) * r2, f.y + Math.sin(a) * r2); c.stroke(); }
         if (f.txt) { c.fillStyle = '#fff'; c.font = 'bold 20px system-ui'; c.textAlign = 'center'; c.fillText('-' + f.txt, f.x, f.y - 30 - f.t * 40); }
@@ -259,6 +272,8 @@
     // charge ring
     if (b.chargeKind) { const lv = S.lvl(b.chargeT); const col = b.chargeKind === 'atk' ? ['', '#6ab8ff', '#3dff7a', '#ff4d4d'][lv] : ['', '#3d8bff', '#6a8bff', '#9b6bff'][lv];
       c.strokeStyle = col; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, r + 9, -1.57, -1.57 + Math.min(1, b.chargeT / 1.1) * 6.283); c.stroke(); }
+    if (mine && b.cd > 0) { c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, r + 20, -1.57, -1.57 + Math.min(1, b.cd / 2) * 6.283); c.stroke(); }
+    if (b.readyFlash > 0) { c.strokeStyle = '#fff'; c.lineWidth = 4; c.globalAlpha = b.readyFlash * 2; c.beginPath(); c.arc(0, 0, r + 8 + (0.4 - b.readyFlash) * 40, 0, 7); c.stroke(); c.globalAlpha = 1; }
     c.rotate(ang);
     // body
     c.fillStyle = '#20263a'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
@@ -273,5 +288,5 @@
   // build info bar if canvas resizes: fixed internal resolution
   cv.width = 640; cv.height = 640;
   if (location.hash.startsWith('#join=')) { $('#joinCode').value = location.hash.slice(6).slice(0, 5); }
-  if (location.hash.startsWith('#demo')) { $('#vsHard').click(); const N = +location.hash.slice(5) || 600; for (let k = 0; k < N; k++) { if (m.phase === 'rip' && k === 100) myIn.rip++; if (m.phase === 'fight') { const q = k % 120; myIn.a = q > 20 && q < 80 ? 1 : 0; myIn.b = q > 90 && q < 110 ? 1 : 0; if (k % 300 === 0) myIn.beast++; } S.step(m, [myIn, cpu(m, 1)]); m.ev.forEach(handleEv); } acc = 0; }
+  if (location.hash.startsWith('#demo')) { $('#vsHard').click(); const N = +location.hash.slice(5) || 600; for (let k = 0; k < N; k++) { if (m.phase === 'rip') { const b = m.bl[0]; if (b.ripStage === 1) { if (k % 6 === 0) myIn.rip++; } else myIn.a = (b.peak || 0) < 0.93 ? 1 : 0; } if (m.phase === 'roundend') { myIn.a = 0; } if (m.phase === 'fight') { const q = k % 120; myIn.a = q > 20 && q < 80 ? 1 : 0; myIn.b = q > 90 && q < 110 ? 1 : 0; if (k % 300 === 0) myIn.beast++; } S.step(m, [myIn, cpu(m, 1)]); m.ev.forEach(handleEv); } acc = 0; }
 })();
