@@ -37,3 +37,11 @@ canvas{width:100%;height:auto;aspect-ratio:1;display:block;border-radius:50%;tou
 #pad small{display:block;font-weight:400;font-size:11px;opacity:.75}
 #pad button.down{filter:brightness(1.4);transform:scale(.97)}
 #pad button.off{opacity:.4}
+
+.life{height:5px;background:#222a3b;border-radius:4px;overflow:hidden;margin:2px 0}.life i{display:block;height:100%;width:100%;background:#ffd23a}
+#timer small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
+#combo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:520px;margin:8px auto}
+#combo[hidden]{display:none}
+#combo button{background:linear-gradient(180deg,#ffd23a,#e0951a);color:#201400;font-weight:800;border-color:#ffe07a;touch-action:none}
+#combo small{display:block;font-weight:500;font-size:10px}
+#bEng[hidden]{display:none}
